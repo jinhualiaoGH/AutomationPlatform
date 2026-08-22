@@ -48,6 +48,14 @@ import type {
 } from "../scheduling/scheduler_polling_loop.js";
 
 import {
+  SchedulerDispatchModeController,
+} from "../scheduling/scheduler_dispatch_mode_controller.js";
+
+import {
+  PauseAwareSchedulerDispatcher,
+} from "../scheduling/pause_aware_scheduler_dispatcher.js";
+
+import {
   createProductionRecoveryControlComposition,
 } from "../recovery/production_scheduler_recovery_adapter.js";
 
@@ -206,6 +214,9 @@ export type DurableOperationalComposition = {
   dispatcher:
     SchedulerDispatcher;
 
+  dispatchModeController:
+    SchedulerDispatchModeController;
+
   scheduler:
     SchedulerRuntime;
 
@@ -253,13 +264,32 @@ export async function createDurableOperationalComposition():
     );
 
   /*
+   * P5 process-local dispatch-admission state.
+   *
+   * This controller belongs to the durable operational graph,
+   * not to any individual scheduler generation.
+   */
+  const dispatchModeController =
+    new SchedulerDispatchModeController();
+
+  /*
+   * Active mode delegates to the frozen metrics-observing path.
+   * Paused mode prevents downstream dispatch admission entirely.
+   */
+  const pauseAwareDispatcher =
+    new PauseAwareSchedulerDispatcher(
+      observingDispatcher,
+      dispatchModeController,
+    );
+
+  /*
    * Unlike the frozen A9 composition, this construction performs
    * the durable generation read and initializes durable recovery
    * supervision before returning to server bootstrap.
    */
   const recovery =
     await createDurableProductionRecoveryControlComposition(
-      observingDispatcher,
+      pauseAwareDispatcher,
     );
 
   /*
@@ -312,7 +342,9 @@ export async function createDurableOperationalComposition():
 
   return {
     dispatcher:
-      observingDispatcher,
+      pauseAwareDispatcher,
+
+    dispatchModeController,
 
     scheduler,
     recovery,

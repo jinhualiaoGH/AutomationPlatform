@@ -4,10 +4,6 @@ import type {
 } from "fastify";
 
 import type {
-  CoordinatedRecoveryAwareSchedulerControlRequest,
-} from "../recovery/coordinated_recovery_aware_scheduler_control_coordinator.js";
-
-import type {
   ReadinessAwareCoordinatedSchedulerControlResult,
 } from "../recovery/readiness_aware_coordinated_control_executor.js";
 
@@ -19,14 +15,19 @@ import type {
   CoordinatedRecoveryAwareSchedulerControlResult,
 } from "../recovery/coordinated_recovery_aware_scheduler_control_service.js";
 
+import type {
+  CoordinatedSchedulerDispatchControlRequest,
+  CoordinatedSchedulerDispatchControlResult,
+} from "../scheduling/coordinated_scheduler_dispatch_control.js";
+
 
 export type CoordinatedSchedulerRecoveryHttpExecutor = {
   execute(
     request:
-      CoordinatedRecoveryAwareSchedulerControlRequest,
+      CoordinatedSchedulerDispatchControlRequest,
   ):
     Promise<
-      ReadinessAwareCoordinatedSchedulerControlResult
+      CoordinatedSchedulerDispatchControlResult
     >;
 };
 
@@ -83,21 +84,21 @@ function parseCommand(
   value:
     unknown,
 ):
-  "start" |
-  "stop" |
-  "restart" {
+  CoordinatedSchedulerDispatchControlRequest["command"] {
 
   if (
     value === "start" ||
     value === "stop" ||
-    value === "restart"
+    value === "restart" ||
+    value === "pause" ||
+    value === "resume"
   ) {
     return value;
   }
 
 
   throw new Error(
-    'command must be "start", "stop", or "restart".',
+    'command must be "start", "stop", "restart", "pause", or "resume".',
   );
 }
 
@@ -146,7 +147,7 @@ function parseRequest(
     CoordinatedSchedulerRecoveryRequestBody |
     null |
     undefined,
-): CoordinatedRecoveryAwareSchedulerControlRequest {
+): CoordinatedSchedulerDispatchControlRequest {
 
   if (
     body === null ||
@@ -275,7 +276,7 @@ export function createCoordinatedSchedulerRecoveryControlRoutes(
       ): Promise<FastifyReply> => {
 
         let command:
-          CoordinatedRecoveryAwareSchedulerControlRequest;
+          CoordinatedSchedulerDispatchControlRequest;
 
 
         try {
@@ -300,7 +301,7 @@ export function createCoordinatedSchedulerRecoveryControlRoutes(
 
 
         let result:
-          ReadinessAwareCoordinatedSchedulerControlResult;
+          CoordinatedSchedulerDispatchControlResult;
 
 
         try {
@@ -311,9 +312,29 @@ export function createCoordinatedSchedulerRecoveryControlRoutes(
             );
 
 
+          if (
+            command.command === "pause" ||
+            command.command === "resume"
+          ) {
+
+            return reply
+              .code(
+                200,
+              )
+              .send(
+                result,
+              );
+          }
+
+
+          const lifecycleResult =
+            result as
+              ReadinessAwareCoordinatedSchedulerControlResult;
+
+
           const admissionHttp =
             mapSchedulerControlAdmissionHttpResponse(
-              result,
+              lifecycleResult,
             );
 
 

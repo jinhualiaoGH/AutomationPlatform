@@ -12,12 +12,9 @@ import {
 } from "../src/routes/coordinated_scheduler_recovery_control.js";
 
 import type {
-  CoordinatedRecoveryAwareSchedulerControlRequest,
-} from "../src/recovery/coordinated_recovery_aware_scheduler_control_coordinator.js";
-
-import type {
-  CoordinatedRecoveryAwareSchedulerControlResult,
-} from "../src/recovery/coordinated_recovery_aware_scheduler_control_service.js";
+  CoordinatedSchedulerDispatchControlRequest,
+  CoordinatedSchedulerDispatchControlResult,
+} from "../src/scheduling/coordinated_scheduler_dispatch_control.js";
 
 
 const apps:
@@ -29,10 +26,10 @@ async function buildTestApp(
   execute:
     (
       request:
-        CoordinatedRecoveryAwareSchedulerControlRequest,
+        CoordinatedSchedulerDispatchControlRequest,
     ) =>
       Promise<
-        CoordinatedRecoveryAwareSchedulerControlResult
+        CoordinatedSchedulerDispatchControlResult
       >,
 ) {
 
@@ -376,7 +373,7 @@ describe(
       async () => {
 
         const requests:
-          CoordinatedRecoveryAwareSchedulerControlRequest[] =
+          CoordinatedSchedulerDispatchControlRequest[] =
           [];
 
 
@@ -437,6 +434,197 @@ describe(
 
 
     it(
+      "routes generic pause and resume through the coordinated dispatch executor",
+      async () => {
+
+        const requests:
+          CoordinatedSchedulerDispatchControlRequest[] =
+          [];
+
+
+        const app =
+          await buildTestApp(
+            async (
+              request,
+            ) => {
+
+              requests.push(
+                request,
+              );
+
+
+              if (
+                request.command ===
+                "pause"
+              ) {
+                return {
+                  command:
+                    "pause",
+
+                  disposition:
+                    "executed",
+
+                  previousMode:
+                    "active",
+
+                  currentMode:
+                    "paused",
+
+                  changed:
+                    true,
+
+                  reason:
+                    null,
+                };
+              }
+
+
+              if (
+                request.command ===
+                "resume"
+              ) {
+                return {
+                  command:
+                    "resume",
+
+                  disposition:
+                    "executed",
+
+                  previousMode:
+                    "paused",
+
+                  currentMode:
+                    "active",
+
+                  changed:
+                    true,
+
+                  reason:
+                    null,
+                };
+              }
+
+
+              throw new Error(
+                "unexpected lifecycle command",
+              );
+            },
+          );
+
+
+        const pause =
+          await app.inject({
+            method:
+              "POST",
+
+            url:
+              "/operations/scheduler/commands",
+
+            payload: {
+              command:
+                "pause",
+
+              requestKey:
+                "  pause-1  ",
+            },
+          });
+
+
+        expect(pause.statusCode)
+          .toBe(
+            200,
+          );
+
+
+        expect(pause.json())
+          .toEqual({
+            command:
+              "pause",
+
+            disposition:
+              "executed",
+
+            previousMode:
+              "active",
+
+            currentMode:
+              "paused",
+
+            changed:
+              true,
+
+            reason:
+              null,
+          });
+
+
+        const resume =
+          await app.inject({
+            method:
+              "POST",
+
+            url:
+              "/operations/scheduler/commands",
+
+            payload: {
+              command:
+                "resume",
+
+              requestKey:
+                "  resume-1  ",
+            },
+          });
+
+
+        expect(resume.statusCode)
+          .toBe(
+            200,
+          );
+
+
+        expect(resume.json())
+          .toEqual({
+            command:
+              "resume",
+
+            disposition:
+              "executed",
+
+            previousMode:
+              "paused",
+
+            currentMode:
+              "active",
+
+            changed:
+              true,
+
+            reason:
+              null,
+          });
+
+
+        expect(requests)
+          .toEqual([
+            {
+              command:
+                "pause",
+
+              requestKey:
+                "pause-1",
+            },
+            {
+              command:
+                "resume",
+
+              requestKey:
+                "resume-1",
+            },
+          ]);
+      },
+    );
+
+    it(
       "rejects unsupported commands without execution",
       async () => {
 
@@ -469,7 +657,7 @@ describe(
 
             payload: {
               command:
-                "pause",
+                "drain",
             },
           });
 
@@ -610,7 +798,7 @@ describe(
       async () => {
 
         const requests:
-          CoordinatedRecoveryAwareSchedulerControlRequest[] =
+          CoordinatedSchedulerDispatchControlRequest[] =
           [];
 
 

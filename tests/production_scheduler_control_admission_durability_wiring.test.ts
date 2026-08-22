@@ -112,7 +112,13 @@ describe(
 
         expect(server)
           .toMatch(
-            /composeProductionCoordinatedRecoveryHttp\(\s*auditedCoordinatedControl,\s*metricsObservingCoordinatedControl,/,
+            /new CoordinatedSchedulerDispatchControl\(\s*metricsObservingCoordinatedControl,/,
+          );
+
+
+        expect(server)
+          .toMatch(
+            /composeProductionCoordinatedRecoveryHttp\(\s*auditedCoordinatedControl,\s*coordinatedSchedulerDispatchControl,/,
           );
       },
     );

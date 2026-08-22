@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: AutomationPlatform API
-  version: 0.7.0
+  version: 0.8.0
   description: |
     Contract-first description of the AutomationPlatform scheduler
     control-admission observability surface.
@@ -555,6 +555,7 @@ paths:
                 oneOf:
                   - $ref: '#/components/schemas/SchedulerControlResult'
                   - $ref: '#/components/schemas/SchedulerRestartResult'
+                  - $ref: '#/components/schemas/SchedulerDispatchPauseResumeResult'
 
         '400':
           description: Invalid scheduler control request.
@@ -1271,12 +1272,70 @@ components:
       properties:
 
         command:
-          $ref: '#/components/schemas/SchedulerAdmissionCommand'
+          $ref: '#/components/schemas/SchedulerCommand'
 
         requestKey:
           type: string
           minLength: 1
           maxLength: 128
+
+
+    SchedulerDispatchPauseResumeCommand:
+      type: string
+
+      enum:
+        - pause
+        - resume
+
+
+    SchedulerDispatchPauseResumeDisposition:
+      type: string
+
+      enum:
+        - executed
+        - noop
+
+
+    SchedulerDispatchMode:
+      type: string
+
+      enum:
+        - active
+        - paused
+
+
+    SchedulerDispatchPauseResumeResult:
+      type: object
+      additionalProperties: false
+
+      required:
+        - command
+        - disposition
+        - previousMode
+        - currentMode
+        - changed
+        - reason
+
+      properties:
+
+        command:
+          $ref: '#/components/schemas/SchedulerDispatchPauseResumeCommand'
+
+        disposition:
+          $ref: '#/components/schemas/SchedulerDispatchPauseResumeDisposition'
+
+        previousMode:
+          $ref: '#/components/schemas/SchedulerDispatchMode'
+
+        currentMode:
+          $ref: '#/components/schemas/SchedulerDispatchMode'
+
+        changed:
+          type: boolean
+
+        reason:
+          type: string
+          nullable: true
 
 
     SchedulerControlDisposition:
@@ -1487,6 +1546,17 @@ components:
           type: string
           enum:
             - Unable to execute scheduler control command.
+
+    SchedulerCommand:
+      type: string
+
+      enum:
+        - start
+        - stop
+        - restart
+        - pause
+        - resume
+
 
     SchedulerAdmissionCommand:
       type: string

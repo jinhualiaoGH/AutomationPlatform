@@ -71,6 +71,14 @@ import {
 } from "./recovery/metrics_observing_readiness_aware_coordinated_control_executor.js";
 
 import {
+  CoordinatedSchedulerDispatchControl,
+} from "./scheduling/coordinated_scheduler_dispatch_control.js";
+
+import {
+  PauseResumeSchedulerControlAdapter,
+} from "./scheduling/pause_resume_scheduler_control_adapter.js";
+
+import {
   SchedulerControlAdmissionMetricsAccumulator,
 } from "./recovery/scheduler_control_admission_metrics.js";
 
@@ -268,6 +276,18 @@ const metricsObservingCoordinatedControl =
   );
 
 
+const coordinatedSchedulerDispatchControl =
+  new CoordinatedSchedulerDispatchControl(
+    metricsObservingCoordinatedControl,
+    new PauseResumeSchedulerControlAdapter(
+      operational.dispatchModeController,
+    ),
+    () => {
+      operational.dispatchModeController.reset();
+    },
+  );
+
+
 const schedulerControlAdmissionStatus =
   new SchedulerControlAdmissionStatusService(
     schedulerControlAdmissionMetrics,
@@ -283,7 +303,7 @@ const schedulerControlAdmissionHistoryStatus =
 const coordinatedHttp =
   composeProductionCoordinatedRecoveryHttp(
     auditedCoordinatedControl,
-    metricsObservingCoordinatedControl,
+    coordinatedSchedulerDispatchControl,
   );
 
 

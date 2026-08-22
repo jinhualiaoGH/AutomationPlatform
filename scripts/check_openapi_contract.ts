@@ -47,6 +47,7 @@ const negativePaths = new Set([
 ]);
 
 const requiredPublishedOperations = new Set([
+  "POST /operations/scheduler/commands",
   "POST /operations/scheduler/start",
   "POST /operations/scheduler/stop",
   "POST /operations/scheduler/restart",
@@ -517,8 +518,38 @@ function main(): void {
     ],
     [
       "contract_version",
-      "version: 0.7.0",
-      "canonical contract version is 0.7.0",
+      "version: 0.8.0",
+      "canonical contract version is 0.8.0",
+    ],
+    [
+      "scheduler_command_schema",
+      "SchedulerCommand:",
+      "five-command SchedulerCommand schema is published",
+    ],
+    [
+      "scheduler_command_request_binding",
+      "#/components/schemas/SchedulerCommand",
+      "generic command request binds SchedulerCommand",
+    ],
+    [
+      "dispatch_pause_resume_command_schema",
+      "SchedulerDispatchPauseResumeCommand:",
+      "pause/resume command schema is published",
+    ],
+    [
+      "dispatch_pause_resume_disposition_schema",
+      "SchedulerDispatchPauseResumeDisposition:",
+      "pause/resume disposition schema is published",
+    ],
+    [
+      "dispatch_mode_schema",
+      "SchedulerDispatchMode:",
+      "dispatch-mode schema is published",
+    ],
+    [
+      "dispatch_pause_resume_result_schema",
+      "SchedulerDispatchPauseResumeResult:",
+      "pause/resume result schema is published",
     ],
   ] as const;
 

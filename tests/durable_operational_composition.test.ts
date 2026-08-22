@@ -20,6 +20,10 @@ import {
   SchedulerRuntime,
 } from "../src/scheduling/scheduler_runtime.js";
 
+import {
+  PauseAwareSchedulerDispatcher,
+} from "../src/scheduling/pause_aware_scheduler_dispatcher.js";
+
 
 async function setDurableGeneration(
   generation:
@@ -135,6 +139,68 @@ describe(
         expect(
           durable.scheduler.state,
         ).toBe("idle");
+      },
+      15_000,
+    );
+
+
+    it(
+      "owns one shared dispatch controller above the durable production dispatcher",
+      async () => {
+        const durable =
+          await createDurableOperationalComposition();
+
+        expect(
+          durable.dispatcher,
+        ).toBeInstanceOf(
+          PauseAwareSchedulerDispatcher,
+        );
+
+        expect(
+          durable.dispatchModeController.mode,
+        ).toBe("active");
+
+        expect(
+          durable.dispatchModeController.pause(),
+        ).toEqual({
+          previousMode:
+            "active",
+
+          currentMode:
+            "paused",
+
+          changed:
+            true,
+        });
+
+        expect(
+          durable.dispatchModeController.mode,
+        ).toBe("paused");
+
+        expect(
+          durable.scheduler.state,
+        ).toBe("idle");
+
+        expect(
+          durable.scheduler.isRunning,
+        ).toBe(false);
+
+        expect(
+          durable.dispatchModeController.resume(),
+        ).toEqual({
+          previousMode:
+            "paused",
+
+          currentMode:
+            "active",
+
+          changed:
+            true,
+        });
+
+        expect(
+          durable.dispatchModeController.mode,
+        ).toBe("active");
       },
       15_000,
     );

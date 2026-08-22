@@ -15,11 +15,17 @@ import type {
   SchedulerOperationalStatus,
 } from "../src/operations/scheduler_status_service.js";
 
+type DispatchAwareSchedulerOperationalStatus =
+  SchedulerOperationalStatus & {
+    readonly dispatchMode:
+      "active" | "paused";
+  };
+
 function operationalStatus(
   overrides:
-    Partial<SchedulerOperationalStatus> =
+    Partial<DispatchAwareSchedulerOperationalStatus> =
     {},
-): SchedulerOperationalStatus {
+): DispatchAwareSchedulerOperationalStatus {
   return {
     observedAtUtc:
       new Date(
@@ -37,6 +43,9 @@ function operationalStatus(
 
     terminalError:
       null,
+
+    dispatchMode:
+      "active",
 
     metrics: {
       cycles:
@@ -78,7 +87,7 @@ class FakeStatusReader {
     0;
 
   public status:
-    SchedulerOperationalStatus =
+    DispatchAwareSchedulerOperationalStatus =
     operationalStatus();
 
   public error:
@@ -86,7 +95,7 @@ class FakeStatusReader {
     null;
 
   public getStatus():
-    SchedulerOperationalStatus {
+    DispatchAwareSchedulerOperationalStatus {
     this.calls++;
 
     if (this.error !== null) {
@@ -183,6 +192,9 @@ describe(
             terminalError:
               null,
 
+            dispatchMode:
+              "active",
+
             metrics: {
               cycles:
                 4,
@@ -215,6 +227,51 @@ describe(
       },
     );
 
+    it(
+      "publishes paused dispatch mode without reinterpreting runtime state",
+      async () => {
+        const reader =
+          new FakeStatusReader();
+
+        reader.status =
+          operationalStatus({
+            dispatchMode:
+              "paused",
+          });
+
+        const app =
+          await buildStatusApp(
+            reader,
+          );
+
+        const response =
+          await app.inject({
+            method:
+              "GET",
+
+            url:
+              "/operations/scheduler/status",
+          });
+
+        expect(response.statusCode)
+          .toBe(200);
+
+        const body =
+          response.json();
+
+        expect(body.dispatchMode)
+          .toBe("paused");
+
+        expect(body.runtimeState)
+          .toBe("running");
+
+        expect(body.isRunning)
+          .toBe(true);
+
+        expect(body.health)
+          .toBe("healthy");
+      },
+    );
     it(
       "serializes a degraded running scheduler",
       async () => {

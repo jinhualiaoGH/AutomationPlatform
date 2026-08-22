@@ -518,8 +518,8 @@ function main(): void {
     ],
     [
       "contract_version",
-      "version: 0.8.0",
-      "canonical contract version is 0.8.0",
+      "version: 0.9.0",
+      "canonical contract version is 0.9.0",
     ],
     [
       "scheduler_command_schema",
@@ -550,6 +550,11 @@ function main(): void {
       "dispatch_pause_resume_result_schema",
       "SchedulerDispatchPauseResumeResult:",
       "pause/resume result schema is published",
+    ],
+    [
+      "scheduler_status_dispatch_mode_binding",
+      "        dispatchMode:",
+      "scheduler status publishes dispatch-mode field",
     ],
   ] as const;
 

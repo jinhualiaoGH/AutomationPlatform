@@ -79,6 +79,10 @@ import {
 } from "./scheduling/pause_resume_scheduler_control_adapter.js";
 
 import {
+  DispatchModeAwareSchedulerStatusService,
+} from "./scheduling/dispatch_mode_aware_scheduler_status_service.js";
+
+import {
   SchedulerControlAdmissionMetricsAccumulator,
 } from "./recovery/scheduler_control_admission_metrics.js";
 
@@ -307,9 +311,16 @@ const coordinatedHttp =
   );
 
 
+const dispatchModeAwareSchedulerStatus =
+  new DispatchModeAwareSchedulerStatusService(
+    operational.statusService,
+    operational.dispatchModeController,
+  );
+
+
 const failoverAwareSchedulerStatus =
   new FailoverAwareSchedulerStatusService(
-    operational.statusService,
+    dispatchModeAwareSchedulerStatus,
     schedulerFailoverStatus,
   );
 

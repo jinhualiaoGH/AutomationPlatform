@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: AutomationPlatform API
-  version: 0.8.0
+  version: 0.9.0
   description: |
     Contract-first description of the AutomationPlatform scheduler
     control-admission observability surface.
@@ -1989,6 +1989,7 @@ components:
         - health
         - terminalError
         - metrics
+        - dispatchMode
       properties:
         observedAtUtc:
           type: string
@@ -2004,6 +2005,8 @@ components:
           nullable: true
         metrics:
           $ref: '#/components/schemas/SchedulerStatusMetrics'
+        dispatchMode:
+          $ref: '#/components/schemas/SchedulerDispatchMode'
 
     SchedulerStatusError:
       type: object

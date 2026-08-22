@@ -8,7 +8,10 @@ import type {
 
 export type SchedulerStatusReader = {
   getStatus():
-    SchedulerOperationalStatus;
+    SchedulerOperationalStatus & {
+      readonly dispatchMode:
+        "active" | "paused";
+    };
 };
 
 export type SchedulerStatusMetricsResponse = {
@@ -58,6 +61,9 @@ export type SchedulerStatusResponse = {
 
   metrics:
     SchedulerStatusMetricsResponse;
+
+  dispatchMode:
+    "active" | "paused";
 };
 
 export type SchedulerStatusErrorResponse = {
@@ -70,7 +76,10 @@ export type SchedulerStatusErrorResponse = {
 
 function serializeSchedulerStatus(
   status:
-    SchedulerOperationalStatus,
+    SchedulerOperationalStatus & {
+      readonly dispatchMode:
+        "active" | "paused";
+    },
 ): SchedulerStatusResponse {
   return {
     observedAtUtc:
@@ -88,6 +97,9 @@ function serializeSchedulerStatus(
 
     terminalError:
       status.terminalError,
+
+    dispatchMode:
+      status.dispatchMode,
 
     metrics: {
       cycles:

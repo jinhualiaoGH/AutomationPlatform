@@ -25,6 +25,12 @@ import type {
   SchedulerOperationalStatus,
 } from "../src/operations/scheduler_status_service.js";
 
+type DispatchAwareSchedulerOperationalStatus =
+  SchedulerOperationalStatus & {
+    readonly dispatchMode:
+      "active" | "paused";
+  };
+
 import type {
   ExecutionHistoryReader,
 } from "../src/routes/execution_history.js";
@@ -40,7 +46,7 @@ import type {
 class FakeSchedulerStatus
 implements SchedulerStatusReader {
   public getStatus():
-    SchedulerOperationalStatus {
+    DispatchAwareSchedulerOperationalStatus {
     return {
       observedAtUtc:
         new Date(
@@ -58,6 +64,9 @@ implements SchedulerStatusReader {
 
       terminalError:
         null,
+
+      dispatchMode:
+        "active",
 
       metrics: {
         cycles:

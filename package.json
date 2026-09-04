@@ -25,7 +25,7 @@
     "dependencies":  {
                          "dotenv":  "^17.4.2",
                          "fastify":  "^5.11.3",
-                         "msnodesqlv8":  "^5.2.3",
+                         "msnodesqlv8":  "^5.3.0",
                          "mssql":  "^12.7.0"
                      },
     "devDependencies":  {
